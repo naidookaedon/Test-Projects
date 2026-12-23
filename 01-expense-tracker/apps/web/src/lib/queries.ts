@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type {
   Alert,
   BudgetInput,
@@ -17,6 +17,7 @@ import type {
   TransactionQuery,
   TransactionUpdate,
   ColumnMapping,
+  User,
 } from '@expense/shared';
 import { api } from './api';
 
@@ -35,6 +36,16 @@ export const keys = {
   alerts: (month?: string) => (month ? (['alerts', month] as const) : (['alerts'] as const)),
   imports: ['imports'] as const,
 };
+
+/**
+ * Switch identity: drop every cached query except the session, then set it.
+ * The session query must survive, because clear() would detach the auth
+ * context's subscription and leave it showing the previous user.
+ */
+export function setSessionUser(qc: QueryClient, user: User | null): void {
+  qc.removeQueries({ predicate: (q) => q.queryKey[0] !== keys.me[0] });
+  qc.setQueryData(keys.me, user);
+}
 
 function useInvalidateMoney() {
   const qc = useQueryClient();

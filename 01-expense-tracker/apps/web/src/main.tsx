@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from './lib/api';
-import { keys } from './lib/queries';
+import { keys, setSessionUser } from './lib/queries';
 import { App } from './App';
 import './styles.css';
 
@@ -10,8 +10,7 @@ import './styles.css';
 // cleaned up), drop cached data and fall back to the login screen.
 const onError = (err: unknown) => {
   if (err instanceof ApiError && err.status === 401 && queryClient.getQueryData(keys.me)) {
-    queryClient.clear();
-    queryClient.setQueryData(keys.me, null);
+    setSessionUser(queryClient, null);
   }
 };
 

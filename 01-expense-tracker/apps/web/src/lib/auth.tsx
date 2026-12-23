@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LoginInput, RegisterInput, User } from '@expense/shared';
 import { api } from './api';
-import { keys } from './queries';
+import { keys, setSessionUser } from './queries';
 
 interface AuthState {
   user: User | null;
@@ -25,8 +25,7 @@ function useAuthMutation<T>(path: string) {
     mutationFn: (body: T) => api<{ user: User }>(path, { method: 'POST', body: (body ?? {}) as Record<string, unknown> }),
     onSuccess: ({ user }) => {
       // A new identity must never see the previous user's cached data.
-      qc.clear();
-      qc.setQueryData(keys.me, user);
+      setSessionUser(qc, user);
     },
   });
 }
@@ -48,8 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api<void>('/auth/logout', { method: 'POST' });
     } finally {
-      qc.clear();
-      qc.setQueryData(keys.me, null);
+      setSessionUser(qc, null);
     }
   };
 
