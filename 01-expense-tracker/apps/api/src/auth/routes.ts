@@ -1,0 +1,93 @@
+import { Router } from 'express';
+import argon2 from 'argon2';
+import { rateLimit } from 'express-rate-limit';
+import { loginSchema, registerSchema, type User } from '@expense/shared';
+import { prisma } from '../db.js';
+import { config } from '../config.js';
+import { HttpError } from '../lib/errors.js';
+import { createDemoUser } from '../services/demo.js';
+import { currentUserId, endSession, requireAuth, startSession } from './session.js';
+
+// Hash used when the email doesn't exist, so a failed lookup takes as long as
+// a wrong password and response timing doesn't reveal which emails exist.
+const dummyHash = argon2.hash('not-a-real-password');
+
+const toUser = (u: { id: string; email: string; name: string; isDemo: boolean }): User => ({
+  id: u.id,
+  email: u.email,
+  name: u.name,
+  isDemo: u.isDemo,
+});
+
+export function authRouter(options: { rateLimit: boolean }): Router {
+  const router = Router();
+
+  const credentialLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: options.rateLimit ? 20 : Number.MAX_SAFE_INTEGER,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: { code: 'rate_limited', message: 'Too many attempts. Try again in a few minutes.' } },
+  });
+
+  const demoLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: options.rateLimit ? 10 : Number.MAX_SAFE_INTEGER,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: { code: 'rate_limited', message: 'Too many demo sessions from this network. Try again later.' } },
+  });
+
+  router.post('/register', credentialLimiter, async (req, res) => {
+    const input = registerSchema.parse(req.body);
+    const existing = await prisma.user.findUnique({ where: { email: input.email } });
+    if (existing) throw new HttpError(409, 'email_taken', 'An account with that email already exists');
+
+    const user = await prisma.user.create({
+      data: {
+        email: input.email,
+        name: input.name,
+        passwordHash: await argon2.hash(input.password),
+      },
+    });
+    await startSession(res, { id: user.id, isDemo: false });
+    res.status(201).json({ user: toUser(user) });
+  });
+
+  router.post('/login', credentialLimiter, async (req, res) => {
+    const input = loginSchema.parse(req.body);
+    const found = await prisma.user.findUnique({ where: { email: input.email } });
+    // Demo accounts have no usable password, so treat them as unknown.
+    const user = found && !found.isDemo ? found : null;
+    const valid = user
+      ? await argon2.verify(user.passwordHash, input.password)
+      : (await argon2.verify(await dummyHash, input.password), false);
+    if (!user || !valid) {
+      throw new HttpError(401, 'invalid_credentials', 'Email or password is incorrect');
+    }
+    await startSession(res, { id: user.id, isDemo: false });
+    res.json({ user: toUser(user) });
+  });
+
+  router.post('/demo', demoLimiter, async (_req, res) => {
+    const user = await createDemoUser(new Date());
+    await startSession(res, { id: user.id, isDemo: true }, config.demoTtlHours);
+    res.status(201).json({ user: toUser(user) });
+  });
+
+  router.post('/logout', (_req, res) => {
+    endSession(res);
+    res.status(204).end();
+  });
+
+  router.get('/me', requireAuth, async (req, res) => {
+    const user = await prisma.user.findUnique({ where: { id: currentUserId(req) } });
+    if (!user) {
+      endSession(res);
+      throw new HttpError(401, 'unauthenticated', 'Please log in');
+    }
+    res.json({ user: toUser(user) });
+  });
+
+  return router;
+}
