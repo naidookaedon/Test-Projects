@@ -30,5 +30,7 @@ services:
         generateValue: true
       - key: WEB_ORIGIN
         sync: false
+      # Browser -> Vercel rewrite -> Render proxy -> app: trust both proxy hops so
+      # rate limits see the visitor's IP. IP-independent limits cover direct calls.
       - key: TRUST_PROXY
-        value: "1"
+        value: "2"
