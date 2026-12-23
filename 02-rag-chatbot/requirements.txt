@@ -1,0 +1,10 @@
+# Runtime dependencies for the API (what Render installs).
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+psycopg[binary,pool]==3.3.11
+pgvector==0.5.1
+pydantic-settings==2.16.4
+fastembed==0.10.0
+numpy==2.4.6
+google-genai==3.12.0
+truststore==0.10.5
