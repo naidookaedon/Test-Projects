@@ -20,7 +20,13 @@ class Settings(BaseSettings):
     top_k: int = 6
     candidates_per_retriever: int = 30
     # Below this cosine similarity for the best chunk, refuse without calling the LLM.
-    min_similarity: float = 0.55
+    # Calibrated on the evaluation set: answerable questions scored >= 0.687, clearly
+    # off-topic ones as low as 0.49. Borderline cases are left to the model's grounding rules.
+    min_similarity: float = 0.62
+    # Map everyday words ("creche", "car") to the by-laws' terms for keyword search.
+    expand_synonyms: bool = True
+    # Leave out table-of-contents chunks, which vaguely match everything.
+    skip_contents: bool = True
 
     # Public demo protection
     rate_limit_per_ip_per_hour: int = 20
