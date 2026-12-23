@@ -41,3 +41,26 @@ test('the layout has no horizontal scroll', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('logging out returns to the login page and protects the app', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('button', { name: 'Try the demo' })).toBeVisible();
+  await page.goto('/transactions');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('an expired session sends the user back to login', async ({ page, context }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await context.clearCookies();
+  // Navigate inside the app (no reload) so the 401 handling is what's tested.
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('link', { name: 'Transactions' }).last().click();
+  await expect(page).toHaveURL(/\/login$/);
+});
