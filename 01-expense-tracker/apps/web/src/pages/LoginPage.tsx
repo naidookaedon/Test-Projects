@@ -35,7 +35,7 @@ export function LoginPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <img src="/favicon.svg" alt="" className="mx-auto size-12" />
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">Rand Ledger</h1>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight">Rand Budget</h1>
           <p className="mt-1 text-sm text-ink-2">
             Import bank statements, scan receipts and stay inside your budgets, in rand.
           </p>

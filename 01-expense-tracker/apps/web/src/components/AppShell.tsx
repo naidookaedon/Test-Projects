@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <NavLink to="/" className="flex items-center gap-2 font-semibold">
             <img src="/favicon.svg" alt="" className="size-7" />
-            Rand Ledger
+            Rand Budget
           </NavLink>
           <div className="hidden md:block">{nav}</div>
           <div className="flex items-center gap-2">
