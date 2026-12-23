@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
 
     database_url: str = "postgresql://postgres:postgres@localhost:5433/bylaws"
+    # Only used locally by `python -m ingest.pipeline --production` to load the hosted database.
+    production_database_url: str = ""
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.1-flash-lite"
     # Tried when the primary model is overloaded (503) or rate limited (429).

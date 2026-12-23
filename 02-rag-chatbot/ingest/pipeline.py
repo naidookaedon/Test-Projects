@@ -1,8 +1,9 @@
 """End-to-end ingestion: download -> OCR scans -> extract -> clean -> chunk -> embed -> load.
 
 Usage:
-    python -m ingest.pipeline            # process new or changed by-laws
-    python -m ingest.pipeline --force    # rebuild everything
+    python -m ingest.pipeline               # process new or changed by-laws
+    python -m ingest.pipeline --force       # rebuild everything
+    python -m ingest.pipeline --production  # load the hosted database (PRODUCTION_DATABASE_URL)
 """
 
 from __future__ import annotations
@@ -101,4 +102,17 @@ def run(force: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--force", action="store_true", help="re-process every by-law")
-    run(force=parser.parse_args().force)
+    parser.add_argument(
+        "--production",
+        action="store_true",
+        help="load into PRODUCTION_DATABASE_URL from .env instead of the local database",
+    )
+    args = parser.parse_args()
+    if args.production:
+        from app.config import get_settings
+
+        settings = get_settings()
+        if not settings.production_database_url:
+            raise SystemExit("Add PRODUCTION_DATABASE_URL to .env first.")
+        settings.database_url = settings.production_database_url
+    run(force=args.force)
