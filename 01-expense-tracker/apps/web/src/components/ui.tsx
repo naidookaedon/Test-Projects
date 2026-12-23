@@ -278,7 +278,7 @@ const stateStyle: Record<BudgetStatus['state'], { label: string; icon: string; b
 export function BudgetStateLabel({ state }: { state: BudgetStatus['state'] }) {
   const s = stateStyle[state];
   return (
-    <span className={cx('inline-flex items-center gap-1 text-xs font-medium', s.text)}>
+    <span className={cx('inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium', s.text)}>
       <span aria-hidden className="font-bold">
         {s.icon}
       </span>
