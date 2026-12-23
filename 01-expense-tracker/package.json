@@ -19,6 +19,7 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
@@ -27,7 +28,8 @@
     "esbuild@0.28.2": true,
     "argon2@0.45.3": true,
     "prisma@7.10.1": true,
-    "@prisma/engines@7.10.1": true
+    "@prisma/engines@7.10.1": true,
+    "tesseract.js": false
   },
   "overrides": {
     "effect": "^3.22.6",
