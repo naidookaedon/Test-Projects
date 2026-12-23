@@ -1,0 +1,34 @@
+# Render Blueprint. Free-tier web services sleep after 15 minutes idle and
+# take about a minute to wake; the web app shows a notice while that happens.
+services:
+  - type: web
+    name: rand-ledger-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: 01-expense-tracker
+    buildCommand: >-
+      npm ci --include=dev &&
+      npm run build -w packages/shared &&
+      (cd apps/api && npx prisma generate) &&
+      npm run build -w apps/api
+    # Free instances have no pre-deploy step, so migrations run on start.
+    startCommand: cd apps/api && npx prisma migrate deploy && node dist/server.js
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - 01-expense-tracker/**
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
