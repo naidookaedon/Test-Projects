@@ -4,7 +4,7 @@ import { cleanup } from '@testing-library/react';
 import { server } from './utils';
 
 // Any request without a handler fails the test, so no call goes unnoticed.
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
