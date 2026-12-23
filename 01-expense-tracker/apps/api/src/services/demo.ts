@@ -10,16 +10,17 @@ import { toDbDate } from '../lib/dates.js';
  * edits, and accounts older than the demo TTL are deleted.
  */
 
+// Colours are the validated categorical palette slots, so category identity
+// stays distinguishable for colour-blind users.
 const CATEGORIES = [
-  { key: 'groceries', name: 'Groceries', colour: '#16a34a', kind: 'expense' },
-  { key: 'eating', name: 'Eating out', colour: '#f97316', kind: 'expense' },
-  { key: 'transport', name: 'Transport', colour: '#3b82f6', kind: 'expense' },
-  { key: 'housing', name: 'Housing', colour: '#8b5cf6', kind: 'expense' },
-  { key: 'utilities', name: 'Utilities', colour: '#0ea5e9', kind: 'expense' },
-  { key: 'subscriptions', name: 'Subscriptions', colour: '#ec4899', kind: 'expense' },
-  { key: 'health', name: 'Health', colour: '#14b8a6', kind: 'expense' },
-  { key: 'shopping', name: 'Shopping', colour: '#eab308', kind: 'expense' },
-  { key: 'salary', name: 'Salary', colour: '#22c55e', kind: 'income' },
+  { key: 'groceries', name: 'Groceries', colour: '#2a78d6', kind: 'expense' },
+  { key: 'eating', name: 'Eating out', colour: '#eb6834', kind: 'expense' },
+  { key: 'transport', name: 'Transport', colour: '#1baf7a', kind: 'expense' },
+  { key: 'housing', name: 'Housing', colour: '#eda100', kind: 'expense' },
+  { key: 'bills', name: 'Bills & subscriptions', colour: '#e87ba4', kind: 'expense' },
+  { key: 'shopping', name: 'Shopping', colour: '#4a3aa7', kind: 'expense' },
+  { key: 'health', name: 'Health', colour: '#e34948', kind: 'expense' },
+  { key: 'salary', name: 'Salary', colour: '#008300', kind: 'income' },
 ] as const;
 
 type CategoryKey = (typeof CATEGORIES)[number]['key'];
@@ -38,12 +39,12 @@ const RULES: [pattern: string, matchType: RuleMatchType, category: CategoryKey][
   ['shell', 'contains', 'transport'],
   ['gautrain', 'contains', 'transport'],
   ['rent', 'starts_with', 'housing'],
-  ['city power', 'contains', 'utilities'],
-  ['vodacom', 'contains', 'utilities'],
-  ['afrihost', 'contains', 'utilities'],
-  ['netflix', 'contains', 'subscriptions'],
-  ['spotify', 'contains', 'subscriptions'],
-  ['dstv', 'contains', 'subscriptions'],
+  ['city power', 'contains', 'bills'],
+  ['vodacom', 'contains', 'bills'],
+  ['afrihost', 'contains', 'bills'],
+  ['netflix', 'contains', 'bills'],
+  ['spotify', 'contains', 'bills'],
+  ['dstv', 'contains', 'bills'],
   ['clicks', 'contains', 'health'],
   ['dis-chem', 'contains', 'health'],
   ['discovery', 'contains', 'health'],
@@ -89,7 +90,8 @@ export function generateDemoTransactions(today: Date): DemoTxn[] {
       if (date <= todayIso) txns.push({ date, description, amountCents });
     };
 
-    add(25, 'SALARY ACME SOFTWARE (PTY) LTD', 2_850_000);
+    // Paid on the 1st so the current month never opens with zero income.
+    add(1, 'SALARY ACME SOFTWARE (PTY) LTD', 2_850_000);
     add(1, 'RENT DEBIT ORDER - SEA POINT FLAT', -850_000);
     add(3, 'DISCOVERY HEALTH DEBIT ORDER', -145_000);
     add(5, 'CITY POWER PREPAID ELECTRICITY', -between(650, 950));
@@ -185,7 +187,7 @@ export async function createDemoUser(now: Date) {
       ['groceries', roundTo(spent('groceries') * 1.4, 50_000)],
       ['eating', roundTo(spent('eating') * 0.85, 10_000)],
       ['transport', roundTo(spent('transport') / 0.88, 10_000)],
-      ['subscriptions', 100_000],
+      ['bills', roundTo(spent('bills') * 1.25, 10_000)],
       ['shopping', 200_000],
     ];
     await tx.budget.createMany({
