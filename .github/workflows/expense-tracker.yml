@@ -1,0 +1,92 @@
+name: Expense tracker CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '01-expense-tracker/**'
+      - '.github/workflows/expense-tracker.yml'
+  pull_request:
+    paths:
+      - '01-expense-tracker/**'
+      - '.github/workflows/expense-tracker.yml'
+
+defaults:
+  run:
+    working-directory: 01-expense-tracker
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: expenses_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/expenses_test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/expenses_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: 01-expense-tracker/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+        working-directory: 01-expense-tracker/apps/api
+      - run: npm run build -w packages/shared
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    needs: test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: expenses
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/expenses
+      # Only used by this throwaway CI database.
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: 01-expense-tracker/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate && npx prisma migrate deploy
+        working-directory: 01-expense-tracker/apps/api
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: 01-expense-tracker/test-results
+          retention-days: 7
