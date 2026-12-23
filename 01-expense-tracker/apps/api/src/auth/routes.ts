@@ -19,7 +19,7 @@ const toUser = (u: { id: string; email: string; name: string; isDemo: boolean })
   isDemo: u.isDemo,
 });
 
-export function authRouter(options: { rateLimit: boolean }): Router {
+export function authRouter(options: { rateLimit: boolean; demoPerHour?: number }): Router {
   const router = Router();
 
   const credentialLimiter = rateLimit({
@@ -30,12 +30,36 @@ export function authRouter(options: { rateLimit: boolean }): Router {
     message: { error: { code: 'rate_limited', message: 'Too many attempts. Try again in a few minutes.' } },
   });
 
+  // The per-IP limits above trust X-Forwarded-For, which a caller hitting the
+  // API host directly can forge. These two don't depend on the client IP.
+
+  /** Failed logins per email address, so one account can't be brute-forced from many IPs. */
+  const perAccountLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: options.rateLimit ? 10 : Number.MAX_SAFE_INTEGER,
+    keyGenerator: (req) => `login:${String(req.body?.email ?? '').trim().toLowerCase()}`,
+    skipSuccessfulRequests: true,
+    standardHeaders: false,
+    legacyHeaders: false,
+    message: { error: { code: 'rate_limited', message: 'Too many failed attempts for this account. Try again in 15 minutes.' } },
+  });
+
   const demoLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     limit: options.rateLimit ? 10 : Number.MAX_SAFE_INTEGER,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: { error: { code: 'rate_limited', message: 'Too many demo sessions from this network. Try again later.' } },
+  });
+
+  /** A ceiling on demo accounts across everyone, which keeps the free database within its storage. */
+  const demoGlobalLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: options.rateLimit ? (options.demoPerHour ?? 100) : Number.MAX_SAFE_INTEGER,
+    keyGenerator: () => 'demo:all',
+    standardHeaders: false,
+    legacyHeaders: false,
+    message: { error: { code: 'rate_limited', message: 'The demo is busy right now. Please try again later.' } },
   });
 
   router.post('/register', credentialLimiter, async (req, res) => {
@@ -54,7 +78,7 @@ export function authRouter(options: { rateLimit: boolean }): Router {
     res.status(201).json({ user: toUser(user) });
   });
 
-  router.post('/login', credentialLimiter, async (req, res) => {
+  router.post('/login', credentialLimiter, perAccountLimiter, async (req, res) => {
     const input = loginSchema.parse(req.body);
     const found = await prisma.user.findUnique({ where: { email: input.email } });
     // Demo accounts have no usable password, so treat them as unknown.
@@ -69,7 +93,7 @@ export function authRouter(options: { rateLimit: boolean }): Router {
     res.json({ user: toUser(user) });
   });
 
-  router.post('/demo', demoLimiter, async (_req, res) => {
+  router.post('/demo', demoLimiter, demoGlobalLimiter, async (_req, res) => {
     const user = await createDemoUser(new Date());
     await startSession(res, { id: user.id, isDemo: true }, config.demoTtlHours);
     res.status(201).json({ user: toUser(user) });

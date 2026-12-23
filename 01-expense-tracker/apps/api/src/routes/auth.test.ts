@@ -6,9 +6,9 @@ import { app, loggedInAgent, resetDatabase } from '../test/helpers.js';
 
 beforeEach(resetDatabase);
 
-describe('auth', () => {
-  const credentials = { email: 'Thandi@Example.com', password: 'correct horse battery', name: 'Thandi' };
+const credentials = { email: 'Thandi@Example.com', password: 'correct horse battery', name: 'Thandi' };
 
+describe('auth', () => {
   it('registers, reads the session, logs out', async () => {
     const agent = request.agent(app);
     const reg = await agent.post('/api/auth/register').send(credentials);
@@ -75,6 +75,30 @@ describe('auth', () => {
       last = (await request(limited).post('/api/auth/login').send({ email: 'x@example.com', password: 'y' })).status;
     }
     expect(last).toBe(429);
+  });
+});
+
+describe('limits that do not depend on the client IP', () => {
+  it('locks an account after 10 failed logins, whatever the source IP', async () => {
+    const limited = createApp({ logging: false, rateLimit: true });
+    await request(limited).post('/api/auth/register').send(credentials).expect(201);
+    for (let i = 0; i < 10; i++) {
+      await request(limited).post('/api/auth/login').send({ ...credentials, password: 'wrong password' }).expect(401);
+    }
+    const blocked = await request(limited).post('/api/auth/login').send(credentials);
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.message).toMatch(/this account/);
+    // Other accounts are unaffected.
+    await request(limited).post('/api/auth/login').send({ ...credentials, email: 'other@example.com' }).expect(401);
+  });
+
+  it('caps demo accounts across all visitors', async () => {
+    const limited = createApp({ logging: false, rateLimit: true, demoPerHour: 2 });
+    await request(limited).post('/api/auth/demo').expect(201);
+    await request(limited).post('/api/auth/demo').expect(201);
+    const busy = await request(limited).post('/api/auth/demo');
+    expect(busy.status).toBe(429);
+    expect(busy.body.error.message).toMatch(/demo is busy/);
   });
 });
 

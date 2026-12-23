@@ -18,6 +18,8 @@ import { dashboardRouter } from './routes/dashboard.js';
 export interface AppOptions {
   logging?: boolean;
   rateLimit?: boolean;
+  /** Global cap on demo accounts per hour (default 100). */
+  demoPerHour?: number;
 }
 
 /**
@@ -62,7 +64,7 @@ export function createApp(options: AppOptions = {}) {
     res.json({ status: 'ok' });
   });
 
-  app.use('/api/auth', authRouter({ rateLimit: options.rateLimit ?? true }));
+  app.use('/api/auth', authRouter({ rateLimit: options.rateLimit ?? true, demoPerHour: options.demoPerHour }));
   app.use('/api/categories', requireAuth, categoriesRouter());
   app.use('/api/rules', requireAuth, rulesRouter());
   app.use('/api/transactions', requireAuth, transactionsRouter());
