@@ -6,7 +6,7 @@ import { prisma } from '../db.js';
 import { config } from '../config.js';
 import { HttpError } from '../lib/errors.js';
 import { createDemoUser } from '../services/demo.js';
-import { currentUserId, endSession, requireAuth, startSession } from './session.js';
+import { endSession, readSession, SESSION_COOKIE, startSession } from './session.js';
 
 // Hash used when the email doesn't exist, so a failed lookup takes as long as
 // a wrong password and response timing doesn't reveal which emails exist.
@@ -80,13 +80,13 @@ export function authRouter(options: { rateLimit: boolean }): Router {
     res.status(204).end();
   });
 
-  router.get('/me', requireAuth, async (req, res) => {
-    const user = await prisma.user.findUnique({ where: { id: currentUserId(req) } });
-    if (!user) {
-      endSession(res);
-      throw new HttpError(401, 'unauthenticated', 'Please log in');
-    }
-    res.json({ user: toUser(user) });
+  // Answers 200 with user: null when logged out, so checking the session on
+  // page load isn't reported as a failed request.
+  router.get('/me', async (req, res) => {
+    const session = await readSession(req.cookies?.[SESSION_COOKIE]);
+    const user = session ? await prisma.user.findUnique({ where: { id: session.id } }) : null;
+    if (session && !user) endSession(res);
+    res.json({ user: user ? toUser(user) : null });
   });
 
   return router;

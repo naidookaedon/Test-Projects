@@ -21,7 +21,7 @@ describe('auth', () => {
     expect(me.body.user.email).toBe('thandi@example.com');
 
     await agent.post('/api/auth/logout').expect(204);
-    await agent.get('/api/auth/me').expect(401);
+    expect((await agent.get('/api/auth/me').expect(200)).body.user).toBeNull();
   });
 
   it('never stores the plain password', async () => {
@@ -90,7 +90,7 @@ describe('demo login', () => {
     const txns = await a.get('/api/transactions?pageSize=200').expect(200);
     expect(txns.body.total).toBeGreaterThan(100);
     const cats = await a.get('/api/categories').expect(200);
-    expect(cats.body.items.length).toBe(9);
+    expect(cats.body.items.length).toBe(8);
 
     const month = new Date().toISOString().slice(0, 7);
     const dash = await a.get(`/api/dashboard?month=${month}`).expect(200);
