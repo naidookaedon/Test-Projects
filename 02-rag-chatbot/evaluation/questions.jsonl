@@ -1,0 +1,54 @@
+{"id": "beach-dogs", "question": "Can I take my dog to the beach in Durban?", "answerable": true, "expected": [{"bylaw": "beaches-2015", "section": "11"}]}
+{"id": "beach-stray-animals", "question": "What can happen to an animal running loose on the beach with no one controlling it?", "answerable": true, "expected": [{"bylaw": "beaches-2015", "section": "11"}]}
+{"id": "beach-fishing-pier", "question": "Am I allowed to fish off a pier or groyne at the beach?", "answerable": true, "expected": [{"bylaw": "beaches-2015", "section": "15"}]}
+{"id": "beach-bait", "question": "Do anglers have to clean up their bait before leaving the beach?", "answerable": true, "expected": [{"bylaw": "beaches-2015", "section": "15"}]}
+{"id": "beach-driving", "question": "Is it allowed to drive a car on the beach?", "answerable": true, "expected": [{"bylaw": "beaches-2015", "section": "7"}]}
+{"id": "billboard-permit", "question": "Do I need permission from the city to put up a billboard?", "answerable": true, "expected": [{"bylaw": "outdoor-advertising-2018", "section": "5"}]}
+{"id": "sign-exempt", "question": "Which advertising signs can be put up without a permit?", "answerable": true, "expected": [{"bylaw": "outdoor-advertising-2018", "section": "6"}]}
+{"id": "trees-wires", "question": "My neighbour's tree is growing into the overhead power lines. Can the municipality make them cut it back?", "answerable": true, "expected": [{"bylaw": "nuisances", "section": "6"}]}
+{"id": "noise-public", "question": "What does the by-law say about making noise in a public place?", "answerable": true, "expected": [{"bylaw": "nuisances", "section": "8"}]}
+{"id": "noise-revving", "question": "Is revving a parked car's engine loudly in public against the rules?", "answerable": true, "expected": [{"bylaw": "nuisances", "section": "8"}]}
+{"id": "car-wash-street", "question": "Can I wash my car on the side of a public road?", "answerable": true, "expected": [{"bylaw": "nuisances", "section": "10"}]}
+{"id": "graffiti", "question": "Is it an offence to spray paint or write on municipal property?", "answerable": true, "expected": [{"bylaw": "nuisances", "section": "15"}]}
+{"id": "water-illegal-connection", "question": "Is it illegal to connect to the municipal water supply without permission?", "answerable": true, "expected": [{"bylaw": "water-2022", "section": "89"}, {"bylaw": "credit-control-debt-collection-2017", "section": "33"}]}
+{"id": "meter-security", "question": "Who is responsible for keeping a property's water or electricity meter secure?", "answerable": true, "expected": [{"bylaw": "credit-control-debt-collection-2017", "section": "33"}]}
+{"id": "water-restrictions", "question": "Can the municipality restrict how much water people use, for example during a drought?", "answerable": true, "expected": [{"bylaw": "water-2022", "section": "21"}]}
+{"id": "water-other-sources", "question": "Can I use water from a source other than the municipal supply, like a borehole or rainwater, at my house?", "answerable": true, "expected": [{"bylaw": "water-2022", "section": "114"}, {"bylaw": "water-2022", "section": "115"}]}
+{"id": "hydrant-temporary", "question": "Can a contractor get a temporary water supply from a fire hydrant?", "answerable": true, "expected": [{"bylaw": "water-2022", "section": "98"}]}
+{"id": "gas-empty-containers", "question": "Where may empty dangerous goods or gas containers be kept on business premises?", "answerable": true, "expected": [{"bylaw": "fire-safety-2022", "section": "53"}]}
+{"id": "fireworks-children", "question": "Are children allowed to set off fireworks?", "answerable": true, "expected": [{"bylaw": "fire-safety-2022", "section": "8"}]}
+{"id": "fireworks-shops", "question": "What safety rules apply to shops that store and sell fireworks?", "answerable": true, "expected": [{"bylaw": "fire-safety-2022", "section": "9"}]}
+{"id": "fire-hazard", "question": "Am I allowed to light a fire that could put other people's safety at risk?", "answerable": true, "expected": [{"bylaw": "fire-safety-2022", "section": "5"}]}
+{"id": "trader-permit-suspended", "question": "Can the city suspend or take away an informal trader's permit?", "answerable": true, "expected": [{"bylaw": "informal-trading-2014", "section": "15"}]}
+{"id": "trader-employee", "question": "If a street trader's employee breaks the informal trading rules, is the trader also responsible?", "answerable": true, "expected": [{"bylaw": "informal-trading-2014", "section": "36"}]}
+{"id": "dumping", "question": "Is it against the law to dump rubbish?", "answerable": true, "expected": [{"bylaw": "waste-removal-2016", "section": "49"}]}
+{"id": "dumping-private-land", "question": "What must the owner of private land that the public can access do about waste?", "answerable": true, "expected": [{"bylaw": "waste-removal-2016", "section": "50"}]}
+{"id": "camping-open-space", "question": "Can I pitch a tent and camp on municipal open ground?", "answerable": true, "expected": [{"bylaw": "municipal-buildings-facilities", "section": "36"}]}
+{"id": "creche-registers", "question": "What records must a creche keep about the children in its care?", "answerable": true, "expected": [{"bylaw": "child-care-facilities", "section": "32"}]}
+{"id": "creche-records-retention", "question": "How long does a child care facility have to keep its records?", "answerable": true, "expected": [{"bylaw": "child-care-facilities", "section": "35"}]}
+{"id": "creche-pools", "question": "Can a child care facility have a portable swimming pool?", "answerable": true, "expected": [{"bylaw": "child-care-facilities", "section": "15"}]}
+{"id": "library-fines", "question": "Will I be fined for returning library books late?", "answerable": true, "expected": [{"bylaw": "municipal-libraries", "section": "28"}]}
+{"id": "cemetery-hours", "question": "What time are public cemeteries open to visitors?", "answerable": true, "expected": [{"bylaw": "cemeteries", "section": "19"}]}
+{"id": "film-permit-duties", "question": "What does a film permit holder have to do while shooting on location?", "answerable": true, "expected": [{"bylaw": "film-2018", "section": "13"}]}
+{"id": "film-prohibitions", "question": "What are film crews with a permit not allowed to do?", "answerable": true, "expected": [{"bylaw": "film-2018", "section": "15"}]}
+{"id": "parking-meter-pay", "question": "Do I have to pay when I park in a metered parking bay?", "answerable": true, "expected": [{"bylaw": "parking-meter", "section": "5"}, {"bylaw": "parking-meter-2", "section": "5"}, {"bylaw": "metered-parking", "section": "12"}]}
+{"id": "parking-meter-tamper", "question": "Is it an offence to tamper with a parking meter?", "answerable": true, "expected": [{"bylaw": "parking-meter", "section": "7"}]}
+{"id": "golf-other-games", "question": "Can I play soccer or other games on a municipal golf course?", "answerable": true, "expected": [{"bylaw": "municipal-golf-course", "section": "8"}]}
+{"id": "smoke-house", "question": "Is dark smoke from a home fireplace or chimney allowed?", "answerable": true, "expected": [{"bylaw": "air-quality-management", "section": "19"}]}
+{"id": "smoke-premises", "question": "Can a factory emit dark smoke?", "answerable": true, "expected": [{"bylaw": "air-quality-management", "section": "12"}]}
+{"id": "problem-building", "question": "How does the municipality declare a building to be a problem building?", "answerable": true, "expected": [{"bylaw": "problem-buildings", "section": "5"}, {"bylaw": "problem-buildings", "section": "6"}]}
+{"id": "rates-objection", "question": "How are objections to a property valuation dealt with?", "answerable": true, "expected": [{"bylaw": "property-rates", "section": "14"}]}
+{"id": "stormwater-powers", "question": "What can the municipality do about structures that interfere with stormwater systems?", "answerable": true, "expected": [{"bylaw": "stormwater-management-2020", "section": "10"}]}
+{"id": "watercourse-consent", "question": "Which activities near a river or watercourse need the municipality's written consent?", "answerable": true, "expected": [{"bylaw": "biodiversity-protection-2026", "section": "5"}]}
+{"id": "guesthouse-certificate", "question": "Do I need a certificate from the municipality to run a guest house or B&B?", "answerable": true, "expected": [{"bylaw": "accommodation-establishment-2022", "section": "5"}]}
+{"id": "business-licence-disqualified", "question": "Who is not allowed to get a business licence?", "answerable": true, "expected": [{"bylaw": "business-licensing-2024", "section": "18"}]}
+{"id": "museum-flash", "question": "Can I take flash photos inside a municipal museum?", "answerable": true, "expected": [{"bylaw": "museums-2015", "section": "10"}]}
+{"id": "market-closing", "question": "What happens at closing time in a municipal retail market?", "answerable": true, "expected": [{"bylaw": "retail-markets-2014", "section": "14"}]}
+{"id": "out-n3-speed", "question": "What is the speed limit on the N3 highway?", "answerable": false, "expected": []}
+{"id": "out-mayor", "question": "Who is the current mayor of eThekwini?", "answerable": false, "expected": []}
+{"id": "out-passport", "question": "How do I apply for a South African passport?", "answerable": false, "expected": []}
+{"id": "out-minimum-wage", "question": "What is the minimum wage for domestic workers?", "answerable": false, "expected": []}
+{"id": "out-ushaka-hours", "question": "What are the opening hours of uShaka Marine World?", "answerable": false, "expected": []}
+{"id": "out-tv-licence", "question": "What is the fine for not having a TV licence?", "answerable": false, "expected": []}
+{"id": "out-france", "question": "What is the capital of France?", "answerable": false, "expected": []}
+{"id": "out-divorce", "question": "How do I file for divorce in KwaZulu-Natal?", "answerable": false, "expected": []}
