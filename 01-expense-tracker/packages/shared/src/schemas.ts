@@ -81,7 +81,15 @@ export const transactionInputSchema = z.object({
 });
 export type TransactionInput = z.infer<typeof transactionInputSchema>;
 
-export const transactionUpdateSchema = transactionInputSchema.partial();
+// Spelled out rather than .partial() so the create schema's defaults never
+// fill in fields a PATCH left out (which would wipe categoryId and notes).
+export const transactionUpdateSchema = z.object({
+  date: isoDate.optional(),
+  description: z.string().trim().min(1).max(200).optional(),
+  amountCents: cents.refine((v) => v !== 0, 'Amount cannot be zero').optional(),
+  categoryId: z.uuid().nullable().optional(),
+  notes: z.string().trim().max(500).nullable().optional(),
+});
 export type TransactionUpdate = z.infer<typeof transactionUpdateSchema>;
 
 export const transactionQuerySchema = z.object({
@@ -119,7 +127,7 @@ export const importRowSchema = z.object({
   amountCents: cents.refine((v) => v !== 0, 'Amount cannot be zero'),
   categoryId: z.uuid().nullable(),
   /** Fingerprint from the preview step, used to skip re-imported statement lines. */
-  dedupeKey: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  dedupeKey: z.string().regex(/^[a-f0-9]{64}$/).nullable().optional(),
 });
 export type ImportRow = z.infer<typeof importRowSchema>;
 
@@ -164,6 +172,8 @@ export interface CsvPreview {
   headers: string[];
   mapping: ColumnMapping | null;
   rows: PreviewRow[];
+  /** First few raw data rows, for the manual column-mapping step. */
+  sampleRows: string[][];
   counts: Record<PreviewStatus, number>;
 }
 
