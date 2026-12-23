@@ -11,7 +11,9 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql://postgres:postgres@localhost:5433/bylaws"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_model: str = "gemini-3.1-flash-lite"
+    # Tried when the primary model is overloaded (503) or rate limited (429).
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_cache_dir: Path = ROOT / ".model-cache"

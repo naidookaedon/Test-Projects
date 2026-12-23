@@ -40,27 +40,34 @@ class LLM(Protocol):
 
 
 class GeminiLLM:
-    def __init__(self, api_key: str, model: str):
+    """Gemini with a fallback model, so a busy or rate-limited model doesn't break the demo."""
+
+    def __init__(self, api_key: str, models: list[str], schema: type[BaseModel] = _ModelAnswer, temperature: float = 0.1):
         from google import genai  # imported lazily so tests don't need the SDK configured
 
         self._client = genai.Client(api_key=api_key)
-        self._model = model
+        self._models = models
+        self._schema = schema
+        self._temperature = temperature
 
     def generate(self, system: str, prompt: str) -> str:
-        from google.genai import types
+        from google.genai import errors, types
 
-        response = self._client.models.generate_content(
-            model=self._model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system,
-                temperature=0.1,
-                max_output_tokens=600,
-                response_mime_type="application/json",
-                response_schema=_ModelAnswer,
-            ),
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            temperature=self._temperature,
+            max_output_tokens=600,
+            response_mime_type="application/json",
+            response_schema=self._schema,
         )
-        return response.text or ""
+        for i, model in enumerate(self._models):
+            try:
+                response = self._client.models.generate_content(model=model, contents=prompt, config=config)
+                return response.text or ""
+            except errors.APIError as err:
+                if err.code not in (429, 503) or i == len(self._models) - 1:
+                    raise
+        raise RuntimeError("no model configured")
 
 
 @dataclass
@@ -144,4 +151,6 @@ def answer_question(question: str, passages: list[Passage], llm: LLM | None) -> 
 
 def get_llm() -> LLM | None:
     settings = get_settings()
-    return GeminiLLM(settings.gemini_api_key, settings.gemini_model) if settings.llm_enabled else None
+    if not settings.llm_enabled:
+        return None
+    return GeminiLLM(settings.gemini_api_key, [settings.gemini_model, settings.gemini_fallback_model])
