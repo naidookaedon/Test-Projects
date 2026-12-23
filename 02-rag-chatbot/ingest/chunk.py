@@ -13,6 +13,8 @@ SECTION_START = re.compile(r"^(\d{1,3}[A-Z]?)\.\s*(?=\(\d+[A-Za-z]?\)|[A-Z\"'“
 CHAPTER = re.compile(r"^CHAPTER\s+(\d+|[IVXL]+)\b\s*[:.\-—]?\s*(.*)$", re.I)
 # Older by-laws put the heading inline: "4. Use of and Damage to Streets.—(1) In erecting ..."
 INLINE_HEADING = re.compile(r"^([A-Z][^.—]{2,90}?)\.\s*[—\-]+\s*(.*)$")
+# Editorial notes such as "(74 of 1987 repealed MN 70 of 1987.)" or "[S. 3 amended by ...]"
+AMENDMENT_NOTE = re.compile(r"\b(?:repealed|inserted|amended|substituted|deleted)\b", re.I)
 SUBSECTION_BREAK = re.compile(r"\n(?=\(\d+[A-Za-z]?\)\s)")
 DEFINITION_BREAK = re.compile(r"\n(?=[\"'“][^\"'”]{1,80}[\"'”]\s+(?:or\s+[\"'“].{1,60}?[\"'”]\s+)?(?:means|includes|has|refers))")
 
@@ -58,6 +60,8 @@ def _looks_like_heading(line: str) -> bool:
         and not line.endswith((".", ";", ":", ",", "—", "-"))
         and not line.startswith(("(", "[", '"', "'", "“"))
         and not line.endswith("]")
+        and not line[0].isdigit()
+        and not AMENDMENT_NOTE.search(line)
         and not CHAPTER.match(line)
         and not SECTION_START.match(line)
         and any(c.isalpha() for c in line)

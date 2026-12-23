@@ -60,6 +60,11 @@ class TestSections:
         sections = {s.number: s for s in parse_sections(self.PAGES) if s.number}
         assert "[S. 3 amended" in sections["3"].text
 
+    def test_editorial_notes_are_not_used_as_headings(self):
+        pages = ["Fees\n1. A fee is payable.\n2. Another rule.\n(74 of 1987 repealed MN 70 of 1987.)\n3. Play is by the rules of golf."]
+        sections = {s.number: s for s in parse_sections(pages) if s.number}
+        assert sections["3"].heading == "Section 3"
+
     def test_ignores_numbered_lines_that_jump_far_ahead(self):
         pages = ["1. First rule applies.\n2. Second rule applies.\n3. Third rule.\n2026. Not a section."]
         assert [s.number for s in parse_sections(pages) if s.number] == ["1", "2", "3"]
