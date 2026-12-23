@@ -118,6 +118,8 @@ export const importRowSchema = z.object({
   description: z.string().trim().min(1).max(200),
   amountCents: cents.refine((v) => v !== 0, 'Amount cannot be zero'),
   categoryId: z.uuid().nullable(),
+  /** Fingerprint from the preview step, used to skip re-imported statement lines. */
+  dedupeKey: z.string().regex(/^[a-f0-9]{64}$/).optional(),
 });
 export type ImportRow = z.infer<typeof importRowSchema>;
 
@@ -152,6 +154,7 @@ export interface PreviewRow {
   amountCents: number | null;
   suggestedCategoryId: string | null;
   status: PreviewStatus;
+  dedupeKey: string | null;
   /** Why a row is invalid or which existing record it duplicates. */
   reason?: string;
 }

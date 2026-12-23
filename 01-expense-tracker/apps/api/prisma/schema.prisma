@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Every table except User carries userId, and every query is scoped by it.
+// Foreign keys cascade from User so deleting an account removes all its data.
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  isDemo       Boolean  @default(false) @map("is_demo")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  categories   Category[]
+  rules        Rule[]
+  transactions Transaction[]
+  budgets      Budget[]
+  imports      ImportBatch[]
+
+  @@map("users")
+}
+
+enum CategoryKind {
+  expense
+  income
+}
+
+model Category {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  name      String
+  colour    String       @db.Char(7)
+  kind      CategoryKind @default(expense)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rules        Rule[]
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@unique([userId, name])
+  @@map("categories")
+}
+
+enum RuleMatchType {
+  contains
+  starts_with
+  equals
+}
+
+model Rule {
+  id         String        @id @default(uuid()) @db.Uuid
+  userId     String        @map("user_id") @db.Uuid
+  categoryId String        @map("category_id") @db.Uuid
+  pattern    String
+  matchType  RuleMatchType @default(contains) @map("match_type")
+  priority   Int           @default(100)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("rules")
+}
+
+enum TransactionSource {
+  manual
+  csv
+  receipt
+}
+
+model ImportBatch {
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @map("user_id") @db.Uuid
+  source    TransactionSource
+  fileName  String?           @map("file_name")
+  rowCount  Int               @map("row_count")
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([userId, createdAt])
+  @@map("import_batches")
+}
+
+model Transaction {
+  id            String            @id @default(uuid()) @db.Uuid
+  userId        String            @map("user_id") @db.Uuid
+  categoryId    String?           @map("category_id") @db.Uuid
+  importBatchId String?           @map("import_batch_id") @db.Uuid
+  date          DateTime          @db.Date
+  description   String
+  /// Integer cents. Negative is money out, positive is money in.
+  amountCents   Int               @map("amount_cents")
+  notes         String?
+  source        TransactionSource @default(manual)
+  /// Fingerprint of an imported statement line. Null for manual entries.
+  dedupeHash    String?           @map("dedupe_hash")
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeHash])
+  @@index([userId, date])
+  @@index([userId, categoryId])
+  @@map("transactions")
+}
+
+model Budget {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  categoryId     String   @map("category_id") @db.Uuid
+  /// Calendar month as YYYY-MM.
+  month          String   @db.Char(7)
+  limitCents     Int      @map("limit_cents")
+  /// Percentage of the limit at which a warning fires.
+  alertThreshold Int      @default(80) @map("alert_threshold")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId, month])
+  @@map("budgets")
+}
