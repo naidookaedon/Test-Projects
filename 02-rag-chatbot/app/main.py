@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from contextlib import asynccontextmanager
@@ -132,13 +133,20 @@ def ask(body: AskRequest, request: Request):
     }
 
 
+EVAL_RESULTS_FILE = Path(__file__).resolve().parent.parent / "evaluation" / "results" / "latest.json"
+
+
 @app.get("/api/eval/latest")
 def latest_eval():
     with connection() as conn:
         row = conn.execute("SELECT id, created_at, config, summary, results FROM eval_runs ORDER BY id DESC LIMIT 1").fetchone()
-    if not row:
-        raise HTTPException(status_code=404, detail="No evaluation has been run yet")
-    return {**row, "created_at": row["created_at"].isoformat()}
+    if row:
+        return {**row, "created_at": row["created_at"].isoformat()}
+    # A fresh deployment has no runs of its own yet: show the results committed with the code.
+    if EVAL_RESULTS_FILE.exists():
+        data = json.loads(EVAL_RESULTS_FILE.read_text(encoding="utf-8"))
+        return {"id": None, "created_at": data["created_at"], **{k: data[k] for k in ("config", "summary", "results")}}
+    raise HTTPException(status_code=404, detail="No evaluation has been run yet")
 
 
 @app.exception_handler(HTTPException)
